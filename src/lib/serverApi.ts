@@ -23,6 +23,13 @@ export type PageEnvelope<T> = {
 
 export type ExpensePage = PageEnvelope<Expense>;
 
+export class ServerApiError extends Error {
+  constructor(public readonly status: number) {
+    super(`API request failed with status ${status}`);
+    this.name = "ServerApiError";
+  }
+}
+
 const apiUrl = process.env.API_URL;
 if (!apiUrl) {
   throw new Error("API_URL is not set");
@@ -43,7 +50,29 @@ export async function serverApi<T>(path: string): Promise<T> {
     redirect("/login");
   }
   if (!res.ok) {
-    throw new Error(`API request failed with status ${res.status}`);
+    throw new ServerApiError(res.status);
   }
   return res.json() as Promise<T>;
+}
+
+export async function forward(
+  path: string,
+  init: RequestInit,
+): Promise<Response> {
+  const jar = await cookies();
+  const token = jar.get("token")?.value;
+  if (!token) {
+    return Response.json(
+      { error: "Authentication required" },
+      { status: 401 },
+    );
+  }
+  return fetch(`${apiUrl}${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+  });
 }

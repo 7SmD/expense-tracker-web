@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Category, ExpensePage, serverApi } from "../../lib/serverApi";
+import DeleteButton from "./delete-button";
 import LogoutButton from "./logout-button";
 
 const formatRupees = new Intl.NumberFormat("en-IN", {
@@ -35,6 +36,9 @@ export default async function ExpensesPage({
   return (
     <main>
       <h1>Your expenses</h1>
+      <p>
+        <Link href="/expenses/new">New expense</Link>
+      </p>
       {expenses.total === 0 ? (
         <p>No expenses yet.</p>
       ) : expenses.items.length === 0 ? (
@@ -51,6 +55,7 @@ export default async function ExpensesPage({
                 <th>Description</th>
                 <th>Category</th>
                 <th>Amount</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -62,6 +67,18 @@ export default async function ExpensesPage({
                     {categoryNames.get(expense.categoryId) ?? "Unknown category"}
                   </td>
                   <td>{formatRupees.format(expense.amount / 100)}</td>
+                  <td>
+                    <Link href={`/expenses/${expense.id}/edit`}>Edit</Link>
+                    {" "}
+                    <DeleteButton
+                      id={expense.id}
+                      previousPage={
+                        page > 1 && page === totalPages && expenses.items.length === 1
+                          ? page - 1
+                          : undefined
+                      }
+                    />
+                  </td>
                 </tr>
               ))}
             </tbody>
