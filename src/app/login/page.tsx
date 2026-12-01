@@ -13,6 +13,17 @@ type LoginErrorResponse = {
   error?: string;
 };
 
+function getSafeNextPath(next: string | null): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//")) {
+    return "/expenses";
+  }
+
+  const url = new URL(next, window.location.origin);
+  return url.origin === window.location.origin
+    ? `${url.pathname}${url.search}${url.hash}`
+    : "/expenses";
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -30,7 +41,8 @@ export default function LoginPage() {
       });
 
       if (res.ok) {
-        router.push("/expenses");
+        const next = new URLSearchParams(window.location.search).get("next");
+        router.push(getSafeNextPath(next));
         return;
       }
 

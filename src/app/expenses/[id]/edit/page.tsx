@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
   Category,
@@ -6,6 +7,10 @@ import {
   serverApi,
 } from "../../../../lib/serverApi";
 import ExpenseForm from "../../new/expense-form";
+
+export const metadata: Metadata = {
+  title: "Edit expense",
+};
 
 async function getExpense(id: string): Promise<Expense> {
   try {

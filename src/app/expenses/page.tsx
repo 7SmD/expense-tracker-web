@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Category, ExpensePage, serverApi } from "../../lib/serverApi";
 import DeleteButton from "./delete-button";
-import LogoutButton from "./logout-button";
+
+export const metadata: Metadata = {
+  title: "Your expenses",
+};
 
 const formatRupees = new Intl.NumberFormat("en-IN", {
   style: "currency",
@@ -16,16 +20,56 @@ function parsePage(pageParam: string | undefined): number {
   return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
+function parseMonth(monthParam: string | undefined): string | undefined {
+  return monthParam && /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam)
+    ? monthParam
+    : undefined;
+}
+
+function parseCategoryId(
+  categoryIdParam: string | undefined,
+): number | undefined {
+  const categoryId = Number(categoryIdParam);
+  return Number.isSafeInteger(categoryId) && categoryId > 0
+    ? categoryId
+    : undefined;
+}
+
 export default async function ExpensesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    month?: string;
+    categoryId?: string;
+  }>;
 }) {
-  const { page: pageParam } = await searchParams;
+  const {
+    page: pageParam,
+    month: monthParam,
+    categoryId: categoryIdParam,
+  } = await searchParams;
   const page = parsePage(pageParam);
+  const month = parseMonth(monthParam);
+  const categoryId = parseCategoryId(categoryIdParam);
+  const filterParams = new URLSearchParams();
+  if (month) {
+    filterParams.set("month", month);
+  }
+  if (categoryId !== undefined) {
+    filterParams.set("categoryId", String(categoryId));
+  }
+  const requestParams = new URLSearchParams(filterParams);
+  requestParams.set("page", String(page));
+  requestParams.set("limit", "10");
+  const pageHref = (nextPage: number) => {
+    const params = new URLSearchParams(filterParams);
+    params.set("page", String(nextPage));
+    return `/expenses?${params.toString()}`;
+  };
 
   const [expenses, categories] = await Promise.all([
-    serverApi<ExpensePage>(`/expenses?page=${page}&limit=10`),
+    serverApi<ExpensePage>(`/expenses?${requestParams.toString()}`),
     serverApi<Category[]>("/categories"),
   ]);
   const totalPages = Math.max(1, Math.ceil(expenses.total / expenses.limit));
@@ -36,14 +80,44 @@ export default async function ExpensesPage({
   return (
     <main>
       <h1>Your expenses</h1>
-      <p>
-        <Link href="/expenses/new">New expense</Link>
-      </p>
+      <form method="get">
+        <label>
+          Month
+          <input
+            defaultValue={month ?? ""}
+            name="month"
+            type="month"
+          />
+        </label>
+        <label>
+          Category
+          <select
+            defaultValue={categoryId === undefined ? "" : String(categoryId)}
+            name="categoryId"
+          >
+            <option value="">All categories</option>
+            {categories.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button type="submit">Filter</button>
+        <Link href="/expenses">Clear</Link>
+      </form>
       {expenses.total === 0 ? (
-        <p>No expenses yet.</p>
+        month || categoryId ? (
+          <p>
+            No expenses match these filters.{" "}
+            <Link href="/expenses">Clear filters</Link>
+          </p>
+        ) : (
+          <p>No expenses yet.</p>
+        )
       ) : expenses.items.length === 0 ? (
         <p>
-          No expenses on this page. <Link href="/expenses?page=1">Go to page 1</Link>
+          No expenses on this page. <Link href={pageHref(1)}>Go to page 1</Link>
         </p>
       ) : (
         <>
@@ -87,7 +161,7 @@ export default async function ExpensesPage({
             {page === 1 ? (
               <span>Previous</span>
             ) : (
-              <Link href={`/expenses?page=${page - 1}`}>Previous</Link>
+              <Link href={pageHref(page - 1)}>Previous</Link>
             )}
             <span>
               {" "}
@@ -96,12 +170,11 @@ export default async function ExpensesPage({
             {page >= totalPages ? (
               <span>Next</span>
             ) : (
-              <Link href={`/expenses?page=${page + 1}`}>Next</Link>
+              <Link href={pageHref(page + 1)}>Next</Link>
             )}
           </nav>
         </>
       )}
-      <LogoutButton />
     </main>
   );
 }
