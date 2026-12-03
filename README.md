@@ -34,3 +34,12 @@ npm run dev
 ```
 
 The frontend is available at `http://localhost:3001`.
+
+## Pages and categories
+
+- Register at `/register` and log in at `/login`.
+- View expenses at `/expenses`, create one at `/expenses/new`, and edit one at
+  `/expenses/:id/edit`.
+- At least one category must exist before you can create an expense. The web
+  app has no category-management page; create a category through the
+  authenticated API `POST /categories` endpoint.
