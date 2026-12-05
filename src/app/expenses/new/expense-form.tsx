@@ -93,29 +93,40 @@ export default function ExpenseForm({
   }
 
   return (
-    <form onChange={clearError} onSubmit={onSubmit}>
-      <label>
-        Amount (INR)
-        <input
-          defaultValue={expense ? expense.amount / 100 : undefined}
-          min="0.01"
-          name="amount"
-          required
-          step="0.01"
-          type="number"
-        />
+    <form className="expense-form" onChange={clearError} onSubmit={onSubmit}>
+      <label className="form-field">
+        <span className="form-field-label">
+          Amount <span className="field-hint">IN INDIAN RUPEES</span>
+        </span>
+        <span className="currency-input">
+          <span aria-hidden="true" className="currency-symbol">₹</span>
+          <input
+            aria-label="Amount in Indian rupees"
+            autoComplete="off"
+            defaultValue={expense ? expense.amount / 100 : undefined}
+            min="0.01"
+            name="amount"
+            placeholder="0.00"
+            required
+            step="0.01"
+            type="number"
+          />
+        </span>
+        <small>Enter the amount in rupees. Paise are handled automatically.</small>
       </label>
-      <label>
-        Description
+      <label className="form-field">
+        <span className="form-field-label">What was it for?</span>
         <input
+          autoComplete="off"
           defaultValue={expense?.description}
           name="description"
+          placeholder="e.g. Coffee with a friend"
           required
           type="text"
         />
       </label>
-      <label>
-        Date
+      <label className="form-field">
+        <span className="form-field-label">Date</span>
         <input
           defaultValue={expense?.date.slice(0, 10)}
           name="date"
@@ -123,14 +134,14 @@ export default function ExpenseForm({
           type="date"
         />
       </label>
-      <label>
-        Category
+      <label className="form-field">
+        <span className="form-field-label">Category</span>
         <select
           defaultValue={expense ? String(expense.categoryId) : ""}
           name="categoryId"
           required
         >
-          <option value="">Select a category</option>
+          <option value="">Choose a category</option>
           {categories.map(({ id, name }) => (
             <option key={id} value={id}>
               {name}
@@ -138,16 +149,24 @@ export default function ExpenseForm({
           ))}
         </select>
       </label>
-      <button disabled={form.state === "loading"} type="submit">
-        {form.state === "loading"
-          ? "Saving..."
-          : expense
-            ? "Save changes"
-            : "Create expense"}
-      </button>
-      <Link href="/expenses">Cancel</Link>
+      <div className="form-actions">
+        <button
+          className="button button-primary"
+          disabled={form.state === "loading"}
+          type="submit"
+        >
+          {form.state === "loading"
+            ? "Saving..."
+            : expense
+              ? "Save changes"
+              : "Add expense"}
+        </button>
+        <Link className="button button-secondary" href="/expenses">
+          Cancel
+        </Link>
+      </div>
       {form.state === "error" && (
-        <div role="alert">
+        <div className="form-error" role="alert">
           <p>{form.message}</p>
           {form.details && (
             <ul>

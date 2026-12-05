@@ -14,10 +14,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Expense Tracker",
-    template: "%s | Expense Tracker",
+    default: "Ledgerly",
+    template: "%s | Ledgerly",
   },
-  description: "Track your expenses and manage your spending.",
+  description: "A clearer view of your everyday spending.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -25,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>

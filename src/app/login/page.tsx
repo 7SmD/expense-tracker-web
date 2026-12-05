@@ -63,37 +63,86 @@ export default function LoginPage() {
   }
 
   return (
-    <main>
-      <h1>Log in</h1>
-      <form onSubmit={onSubmit}>
-        <label htmlFor="email">Email</label>
-        <input
-          autoComplete="email"
-          id="email"
-          name="email"
-          onChange={(event) => setEmail(event.target.value)}
-          required
-          type="email"
-          value={email}
-        />
-        <label htmlFor="password">Password</label>
-        <input
-          autoComplete="current-password"
-          id="password"
-          name="password"
-          onChange={(event) => setPassword(event.target.value)}
-          required
-          type="password"
-          value={password}
-        />
-        <button disabled={form.state === "loading"} type="submit">
-          {form.state === "loading" ? "Logging in..." : "Log in"}
-        </button>
-      </form>
-      <p>
-        Don&apos;t have an account? <Link href="/register">Create account</Link>
-      </p>
-      {form.state === "error" && <p role="alert">{form.message}</p>}
+    <main className="auth-page">
+      <aside className="auth-showcase">
+        <Link className="brand" href="/">
+          <span aria-hidden="true" className="brand-mark">L</span>
+          <span>Ledgerly</span>
+        </Link>
+        <div className="auth-showcase-copy">
+          <span className="auth-showcase-kicker">Spend with intention</span>
+          <h2>
+            More clarity.
+            <br />
+            <em>Less guesswork.</em>
+          </h2>
+          <p>
+            The everyday details tell a bigger story. Keep them together and
+            make that story easier to understand.
+          </p>
+          <div className="auth-quote">
+            <span aria-hidden="true" className="auth-quote-mark">“</span>
+            <span>
+              A calmer relationship with money starts with knowing where it
+              goes.
+            </span>
+          </div>
+        </div>
+        <span className="auth-showcase-footer">
+          Your spending, in perspective.
+        </span>
+      </aside>
+      <section className="auth-main">
+        <div className="auth-card">
+          <p className="eyebrow">WELCOME BACK</p>
+          <h1>Log in to Ledgerly</h1>
+          <p className="auth-description">
+            Pick up where you left off. Your overview is waiting.
+          </p>
+          <form className="auth-form" onSubmit={onSubmit}>
+            <div className="auth-field">
+              <label htmlFor="email">Email address</label>
+              <input
+                autoComplete="email"
+                id="email"
+                name="email"
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                required
+                type="email"
+                value={email}
+              />
+            </div>
+            <div className="auth-field">
+              <label htmlFor="password">Password</label>
+              <input
+                autoComplete="current-password"
+                id="password"
+                name="password"
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Enter your password"
+                required
+                type="password"
+                value={password}
+              />
+            </div>
+            <button
+              className="button button-primary"
+              disabled={form.state === "loading"}
+              type="submit"
+            >
+              {form.state === "loading" ? "Logging in..." : "Log in"}
+            </button>
+          </form>
+          <p className="auth-switch">
+            Don&apos;t have an account?{" "}
+            <Link href="/register">Create one</Link>
+          </p>
+          {form.state === "error" && (
+            <p className="auth-error" role="alert">{form.message}</p>
+          )}
+        </div>
+      </section>
     </main>
   );
 }
