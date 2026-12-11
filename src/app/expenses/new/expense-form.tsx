@@ -32,7 +32,8 @@ export default function ExpenseForm({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const formData = new FormData(formElement);
     const paise = Math.round(Number(formData.get("amount")) * 100);
     if (!Number.isSafeInteger(paise) || paise <= 0) {
       setForm({
@@ -81,6 +82,10 @@ export default function ExpenseForm({
         return;
       }
 
+      if (!expense) {
+        formElement.reset();
+        setForm({ state: "idle" });
+      }
       router.push("/expenses");
       router.refresh();
     } catch (error: unknown) {

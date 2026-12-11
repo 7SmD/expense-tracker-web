@@ -176,7 +176,15 @@ export default async function ExpensesPage({
         <form className="filter-form" method="get">
           <label className="filter-field">
             Month
-            <input defaultValue={month ?? ""} name="month" type="month" />
+            <input
+              defaultValue={month ?? ""}
+              maxLength={7}
+              name="month"
+              pattern="[0-9]{4}-(0[1-9]|1[0-2])"
+              placeholder="YYYY-MM"
+              title="Enter a month as YYYY-MM, for example 2026-12."
+              type="text"
+            />
           </label>
           <label className="filter-field">
             Category
