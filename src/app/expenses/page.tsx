@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Category, ExpensePage, serverApi } from "../../lib/serverApi";
 import DeleteButton from "./delete-button";
+import MonthFilter from "./month-filter";
 
 export const metadata: Metadata = {
   title: "Your expenses",
@@ -173,40 +174,13 @@ export default async function ExpensesPage({
             <p>Narrow your list by month or category.</p>
           </div>
         </div>
-        <form className="filter-form" method="get">
-          <label className="filter-field">
-            Month
-            <input
-              defaultValue={month ?? ""}
-              maxLength={7}
-              name="month"
-              pattern="[0-9]{4}-(0[1-9]|1[0-2])"
-              placeholder="YYYY-MM"
-              title="Enter a month as YYYY-MM, for example 2026-12."
-              type="text"
-            />
-          </label>
-          <label className="filter-field">
-            Category
-            <select
-              defaultValue={categoryId === undefined ? "" : String(categoryId)}
-              name="categoryId"
-            >
-              <option value="">All categories</option>
-              {categories.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button className="button button-secondary" type="submit">
-            Apply filters
-          </button>
-          <Link className="text-link" href="/expenses">
-            Clear
-          </Link>
-        </form>
+        <MonthFilter
+          key={`${month ?? ""}:${categoryId ?? ""}`}
+          categories={categories}
+          categoryId={categoryId}
+          currentYear={new Date().getFullYear()}
+          month={month}
+        />
       </section>
 
       <section aria-labelledby="activity-heading" className="expense-panel">
