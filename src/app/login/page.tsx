@@ -69,6 +69,8 @@ export default function LoginPage() {
       });
 
       if (res.ok) {
+        setEmail("");
+        setPassword("");
         const next = new URLSearchParams(window.location.search).get("next");
         router.push(getSafeNextPath(next));
         return;

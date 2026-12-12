@@ -191,12 +191,7 @@ export default function ExpenseForm({
         return;
       }
 
-      if (!expense) {
-        formElement.reset();
-        setForm({ state: "idle" });
-      }
       router.push("/expenses");
-      router.refresh();
     } catch (error: unknown) {
       console.error("Expense save failed:", error);
       setForm({
