@@ -31,7 +31,7 @@ export default function RegisterPage() {
       });
 
       if (res.ok) {
-        router.push("/login");
+        router.push("/login?registered=1");
         return;
       }
 

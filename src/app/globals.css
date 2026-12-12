@@ -1349,6 +1349,48 @@ select {
   font-size: 12px;
 }
 
+.auth-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: -10px 0 20px;
+  border: 1px solid #dcebd4;
+  border-radius: 12px;
+  padding: 12px 13px;
+  background: linear-gradient(120deg, #f3f9ed, #fbfdf8);
+  color: #35583b;
+}
+
+.auth-success-icon {
+  display: grid;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #dcebd4;
+  border-radius: 9px;
+  background: #fff;
+  color: #57834b;
+}
+
+.auth-success p {
+  display: grid;
+  gap: 3px;
+  margin: 1px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.auth-success strong {
+  color: #2f5035;
+  font-size: 12px;
+  font-weight: 680;
+}
+
+.auth-success p span {
+  color: #6d806e;
+}
+
 .auth-error p {
   margin: 0;
 }

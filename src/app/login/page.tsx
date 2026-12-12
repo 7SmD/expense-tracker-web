@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Suspense } from "react";
 
 type FormState =
   | { state: "idle" }
@@ -12,6 +13,33 @@ type FormState =
 type LoginErrorResponse = {
   error?: string;
 };
+
+function RegistrationSuccessNotice() {
+  const searchParams = useSearchParams();
+  if (searchParams.get("registered") !== "1") {
+    return null;
+  }
+
+  return (
+    <div aria-live="polite" className="auth-success" role="status">
+      <span aria-hidden="true" className="auth-success-icon">
+        <svg fill="none" height="17" viewBox="0 0 18 18" width="17">
+          <path
+            d="m4.5 9.2 2.8 2.8 6.2-6.2"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.7"
+          />
+        </svg>
+      </span>
+      <p>
+        <strong>Account created successfully.</strong>
+        <span>Log in to start tracking your expenses.</span>
+      </p>
+    </div>
+  );
+}
 
 function getSafeNextPath(next: string | null): string {
   if (!next || !next.startsWith("/") || next.startsWith("//")) {
@@ -99,6 +127,9 @@ export default function LoginPage() {
           <p className="auth-description">
             Pick up where you left off. Your overview is waiting.
           </p>
+          <Suspense fallback={null}>
+            <RegistrationSuccessNotice />
+          </Suspense>
           <form className="auth-form" onSubmit={onSubmit}>
             <div className="auth-field">
               <label htmlFor="email">Email address</label>
