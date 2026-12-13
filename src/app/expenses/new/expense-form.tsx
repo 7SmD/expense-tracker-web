@@ -1,8 +1,14 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { Category, Expense } from "../../../lib/serverApi";
 
 type FormState =
@@ -47,7 +53,21 @@ export default function ExpenseForm({
   expense?: Expense;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const formRef = useRef<HTMLFormElement>(null);
+  const previousPathname = useRef(pathname);
   const [form, setForm] = useState<FormState>({ state: "idle" });
+
+  useEffect(() => {
+    const returnedToCreateForm =
+      previousPathname.current !== pathname && pathname === "/expenses/new";
+    previousPathname.current = pathname;
+
+    if (!expense && returnedToCreateForm) {
+      formRef.current?.reset();
+      setForm({ state: "idle" });
+    }
+  }, [expense, pathname]);
 
   function fieldError(field: ExpenseFormField) {
     return form.state === "error" ? form.fieldErrors?.[field] : undefined;
@@ -207,6 +227,7 @@ export default function ExpenseForm({
       noValidate
       onChange={onFieldChange}
       onSubmit={onSubmit}
+      ref={formRef}
     >
       {form.state === "error" && (
         <div className="form-error" role="alert">
